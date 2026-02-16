@@ -11,7 +11,7 @@ import {
 import { cn } from "@/lib/utils";
 
 export function CandidateList() {
-  const { candidates, selectedBlockId, workflowBlocks, selectBlock, selectCandidate, currentStudy } = useAppState();
+  const { candidates, selectedBlockId, workflowBlocks, selectBlock, selectCandidate, selectedCandidate, currentStudy } = useAppState();
 
   if (!selectedBlockId) return null;
 
@@ -30,7 +30,7 @@ export function CandidateList() {
               <ArrowLeft className="h-4 w-4" />
             </button>
             <div>
-              <h2 className="text-sm font-semibold">{block.label}</h2>
+              <h2 className="text-base font-bold">{block.label}</h2>
               <p className="text-xs text-muted-foreground">
                 {candidates.length} candidate{candidates.length !== 1 ? "s" : ""} · {currentStudy.name}
               </p>
@@ -61,7 +61,10 @@ export function CandidateList() {
                 return (
                   <TableRow
                     key={c.id}
-                    className="cursor-pointer hover:bg-muted/50 text-sm"
+                    className={cn(
+                      "cursor-pointer hover:bg-muted/50 text-sm",
+                      selectedCandidate?.id === c.id && "bg-primary/10 ring-1 ring-primary/20 hover:bg-primary/15"
+                    )}
                     onClick={() => selectCandidate(c)}
                   >
                     <TableCell className="font-mono text-xs text-muted-foreground">
