@@ -1,13 +1,21 @@
-// Update this page (the content is just a fallback if you fail to update the page)
+import { AppProvider } from "@/context/AppContext";
+import { TopBar } from "@/components/TopBar";
+import { WorkflowDashboard } from "@/components/WorkflowDashboard";
+import { CandidateList } from "@/components/CandidateList";
+import { CandidateProfile } from "@/components/CandidateProfile";
 
 const Index = () => {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background">
-      <div className="text-center">
-        <h1 className="mb-4 text-4xl font-bold">Welcome to Your Blank App</h1>
-        <p className="text-xl text-muted-foreground">Start building your amazing project here!</p>
+    <AppProvider>
+      <div className="min-h-screen flex flex-col bg-background">
+        <TopBar />
+        <main className="flex-1 overflow-auto">
+          <WorkflowDashboard />
+          <CandidateList />
+        </main>
+        <CandidateProfile />
       </div>
-    </div>
+    </AppProvider>
   );
 };
 

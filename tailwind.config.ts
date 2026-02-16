@@ -47,6 +47,26 @@ export default {
           DEFAULT: "hsl(var(--card))",
           foreground: "hsl(var(--card-foreground))",
         },
+        topbar: {
+          DEFAULT: "hsl(var(--topbar))",
+          foreground: "hsl(var(--topbar-foreground))",
+        },
+        state: {
+          new: "hsl(var(--state-new))",
+          "new-bg": "hsl(var(--state-new-bg))",
+          qualified: "hsl(var(--state-qualified))",
+          "qualified-bg": "hsl(var(--state-qualified-bg))",
+          disqualified: "hsl(var(--state-disqualified))",
+          "disqualified-bg": "hsl(var(--state-disqualified-bg))",
+          engaged: "hsl(var(--state-engaged))",
+          "engaged-bg": "hsl(var(--state-engaged-bg))",
+          visit: "hsl(var(--state-visit))",
+          "visit-bg": "hsl(var(--state-visit-bg))",
+          enrolled: "hsl(var(--state-enrolled))",
+          "enrolled-bg": "hsl(var(--state-enrolled-bg))",
+          failed: "hsl(var(--state-failed))",
+          "failed-bg": "hsl(var(--state-failed-bg))",
+        },
         sidebar: {
           DEFAULT: "hsl(var(--sidebar-background))",
           foreground: "hsl(var(--sidebar-foreground))",
@@ -65,20 +85,12 @@ export default {
       },
       keyframes: {
         "accordion-down": {
-          from: {
-            height: "0",
-          },
-          to: {
-            height: "var(--radix-accordion-content-height)",
-          },
+          from: { height: "0" },
+          to: { height: "var(--radix-accordion-content-height)" },
         },
         "accordion-up": {
-          from: {
-            height: "var(--radix-accordion-content-height)",
-          },
-          to: {
-            height: "0",
-          },
+          from: { height: "var(--radix-accordion-content-height)" },
+          to: { height: "0" },
         },
       },
       animation: {
