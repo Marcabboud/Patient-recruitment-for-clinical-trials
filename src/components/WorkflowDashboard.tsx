@@ -29,19 +29,19 @@ function WorkflowBlockCard({ block, isSelected, onClick }: { block: WorkflowBloc
     <button
       onClick={onClick}
       className={cn(
-        "relative flex items-center gap-4 p-4 rounded-lg border transition-all duration-150 text-left w-full",
+        "relative flex items-center gap-4 p-5 rounded-xl border-2 transition-all duration-150 text-left w-full",
         colors.bg,
         colors.border,
         isSelected
-          ? "ring-2 ring-primary shadow-md scale-[1.02]"
-          : "hover:shadow-sm hover:scale-[1.01]",
+          ? "ring-2 ring-primary shadow-lg scale-[1.03]"
+          : "hover:shadow-md hover:scale-[1.01]",
         block.count === 0 && "opacity-40"
       )}
     >
-      <span className={cn("text-2xl font-bold tabular-nums leading-none", colors.text)}>
+      <span className={cn("text-3xl font-extrabold tabular-nums leading-none", colors.text)}>
         {block.count}
       </span>
-      <span className="text-xs font-medium text-foreground/70 leading-tight">
+      <span className="text-sm font-semibold text-foreground/80 leading-tight">
         {block.label}
       </span>
     </button>
@@ -62,18 +62,18 @@ export function WorkflowDashboard() {
         {blocksByStage.map((stage, stageIdx) => (
           <div key={stage.id} className="flex items-stretch">
             {/* Stage column */}
-            <div className="flex-1 min-w-[200px] bg-card rounded-lg border p-4">
+            <div className="flex-1 min-w-[240px] bg-card rounded-xl border-2 p-5">
               {/* Stage header */}
-              <div className="flex items-center gap-2 mb-4 pb-3 border-b">
-                <span className="text-[10px] font-bold text-muted-foreground/50 tabular-nums">
+              <div className="flex items-center gap-3 mb-5 pb-4 border-b-2">
+                <span className="text-xs font-extrabold text-muted-foreground/40 tabular-nums">
                   {stageNumbers[stage.id]}
                 </span>
-                <h3 className="text-sm font-bold uppercase tracking-wide text-foreground">
+                <h3 className="text-base font-extrabold uppercase tracking-widest text-foreground">
                   {stage.label}
                 </h3>
               </div>
               {/* Blocks */}
-              <div className="flex flex-col gap-2">
+              <div className="flex flex-col gap-3">
                 {stage.blocks.map((block) => (
                   <WorkflowBlockCard
                     key={block.id}
