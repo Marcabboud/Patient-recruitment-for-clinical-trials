@@ -25,10 +25,10 @@ function StudyBanner() {
 const Index = () => {
   return (
     <AppProvider>
-      <div className="h-screen flex flex-col bg-background overflow-hidden">
+      <div className="min-h-screen flex flex-col bg-background">
         <TopBar />
         <StudyBanner />
-        <main className="flex-1 overflow-auto flex flex-col">
+        <main className="flex-1 overflow-auto">
           <WorkflowDashboard />
           <CandidateList />
         </main>
