@@ -57,12 +57,12 @@ export function WorkflowDashboard() {
   }));
 
   return (
-    <div className="p-6">
-      <div className="flex items-stretch gap-0 overflow-x-auto">
+    <div className="flex-1 p-6 flex flex-col min-h-0">
+      <div className="flex items-stretch gap-0 flex-1 overflow-x-auto">
         {blocksByStage.map((stage, stageIdx) => (
-          <div key={stage.id} className="flex items-stretch">
+          <div key={stage.id} className="flex items-stretch flex-1">
             {/* Stage column */}
-            <div className="flex-1 min-w-[240px] bg-card rounded-xl border-2 p-5">
+            <div className="flex-1 min-w-[200px] bg-card rounded-xl border-2 p-5 flex flex-col">
               {/* Stage header */}
               <div className="flex items-center gap-3 mb-5 pb-4 border-b-2">
                 <span className="text-xs font-extrabold text-muted-foreground/40 tabular-nums">
@@ -73,7 +73,7 @@ export function WorkflowDashboard() {
                 </h3>
               </div>
               {/* Blocks */}
-              <div className="flex flex-col gap-3">
+              <div className="flex flex-col gap-3 flex-1">
                 {stage.blocks.map((block) => (
                   <WorkflowBlockCard
                     key={block.id}
