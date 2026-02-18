@@ -7,17 +7,22 @@ import { CandidateProfile } from "@/components/CandidateProfile";
 function StudyBanner() {
   const { currentStudy } = useAppState();
   return (
-    <div className="px-6 py-3 border-b bg-muted/40 flex items-center gap-3">
-      <h1 className="text-lg font-bold text-foreground">{currentStudy.name}</h1>
-      <span className="text-xs font-medium text-muted-foreground bg-muted px-2 py-0.5 rounded-full">
-        {currentStudy.protocol}
-      </span>
-      <span className="text-xs font-medium text-muted-foreground bg-muted px-2 py-0.5 rounded-full">
-        {currentStudy.sponsor}
-      </span>
-      <span className="text-xs font-semibold text-primary bg-primary/10 px-2 py-0.5 rounded-full">
-        {currentStudy.status}
-      </span>
+    <div className="px-6 py-4 border-b bg-card flex items-end justify-between gap-4">
+      <div>
+        <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground mb-1">Active Trial</p>
+        <h1 className="text-2xl font-black tracking-tight text-foreground leading-tight">{currentStudy.name}</h1>
+      </div>
+      <div className="flex items-center gap-2 pb-0.5 shrink-0">
+        <span className="text-xs font-medium text-muted-foreground bg-muted px-2.5 py-1 rounded-full">
+          {currentStudy.protocol}
+        </span>
+        <span className="text-xs font-medium text-muted-foreground bg-muted px-2.5 py-1 rounded-full">
+          {currentStudy.sponsor}
+        </span>
+        <span className="text-xs font-bold text-primary bg-primary/10 px-2.5 py-1 rounded-full border border-primary/20">
+          {currentStudy.status}
+        </span>
+      </div>
     </div>
   );
 }
