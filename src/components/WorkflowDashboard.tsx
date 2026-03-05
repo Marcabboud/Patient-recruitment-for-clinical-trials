@@ -3,6 +3,7 @@ import { workflowStages } from "@/data/mockData";
 import { WorkflowBlock as WorkflowBlockType, StateColorKey } from "@/data/types";
 import { cn } from "@/lib/utils";
 import { ChevronRight } from "lucide-react";
+import { ArchiveBox } from "@/components/ArchivePanel";
 
 const colorMap: Record<StateColorKey, { bg: string; text: string; selectedBorder: string }> = {
   new: { bg: "bg-state-new-bg", text: "text-state-new", selectedBorder: "border-state-new/50" },
