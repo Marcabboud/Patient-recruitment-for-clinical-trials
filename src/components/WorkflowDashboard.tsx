@@ -4,14 +4,14 @@ import { WorkflowBlock as WorkflowBlockType, StateColorKey } from "@/data/types"
 import { cn } from "@/lib/utils";
 import { ChevronRight } from "lucide-react";
 
-const colorMap: Record<StateColorKey, { bg: string; border: string; text: string; countBg: string }> = {
-  new: { bg: "bg-state-new-bg", border: "border-state-new/40", text: "text-state-new", countBg: "bg-state-new/15" },
-  qualified: { bg: "bg-state-qualified-bg", border: "border-state-qualified/40", text: "text-state-qualified", countBg: "bg-state-qualified/15" },
-  disqualified: { bg: "bg-state-disqualified-bg", border: "border-state-disqualified/40", text: "text-state-disqualified", countBg: "bg-state-disqualified/15" },
-  engaged: { bg: "bg-state-engaged-bg", border: "border-state-engaged/40", text: "text-state-engaged", countBg: "bg-state-engaged/15" },
-  visit: { bg: "bg-state-visit-bg", border: "border-state-visit/40", text: "text-state-visit", countBg: "bg-state-visit/15" },
-  enrolled: { bg: "bg-state-enrolled-bg", border: "border-state-enrolled/40", text: "text-state-enrolled", countBg: "bg-state-enrolled/15" },
-  failed: { bg: "bg-state-failed-bg", border: "border-state-failed/40", text: "text-state-failed", countBg: "bg-state-failed/15" },
+const colorMap: Record<StateColorKey, { bg: string; text: string; selectedBorder: string }> = {
+  new: { bg: "bg-state-new-bg", text: "text-state-new", selectedBorder: "border-state-new/50" },
+  qualified: { bg: "bg-state-qualified-bg", text: "text-state-qualified", selectedBorder: "border-state-qualified/50" },
+  disqualified: { bg: "bg-state-disqualified-bg", text: "text-state-disqualified", selectedBorder: "border-state-disqualified/50" },
+  engaged: { bg: "bg-state-engaged-bg", text: "text-state-engaged", selectedBorder: "border-state-engaged/50" },
+  visit: { bg: "bg-state-visit-bg", text: "text-state-visit", selectedBorder: "border-state-visit/50" },
+  enrolled: { bg: "bg-state-enrolled-bg", text: "text-state-enrolled", selectedBorder: "border-state-enrolled/50" },
+  failed: { bg: "bg-state-failed-bg", text: "text-state-failed", selectedBorder: "border-state-failed/50" },
 };
 
 function WorkflowBlockCard({ block, isSelected, onClick }: { block: WorkflowBlockType; isSelected: boolean; onClick: () => void }) {
@@ -21,23 +21,21 @@ function WorkflowBlockCard({ block, isSelected, onClick }: { block: WorkflowBloc
     <button
       onClick={onClick}
       className={cn(
-        "flex items-center gap-3 px-3.5 py-3 rounded-lg border-2 transition-all duration-150 text-left w-full group",
+        "flex items-center gap-3 px-3 py-2.5 rounded-lg border transition-all duration-150 text-left w-full",
         colors.bg,
         isSelected
-          ? `${colors.border} ring-2 ring-primary/40 shadow-md`
-          : `border-transparent hover:${colors.border} hover:shadow-sm`,
-        block.count === 0 && "opacity-35 cursor-default"
+          ? `${colors.selectedBorder} shadow-sm border-2`
+          : "border-transparent hover:shadow-sm",
+        block.count === 0 && "opacity-30 cursor-default"
       )}
     >
-      {/* Count badge */}
       <span className={cn(
-        "text-2xl font-black tabular-nums leading-none min-w-[36px] text-center",
+        "text-lg font-bold tabular-nums leading-none min-w-[28px]",
         colors.text
       )}>
         {block.count}
       </span>
-      {/* Label */}
-      <span className="text-xs font-semibold text-foreground/75 leading-tight">
+      <span className="text-[13px] font-medium text-foreground/70 leading-tight">
         {block.label}
       </span>
     </button>
@@ -57,30 +55,43 @@ export function WorkflowDashboard() {
   const totalCandidates = workflowBlocks.reduce((sum, b) => sum + b.count, 0);
 
   return (
-    <div className="px-6 pt-4 pb-4">
+    <div className="px-6 pt-5 pb-3">
+      {/* Summary line */}
+      <div className="mb-3 flex items-baseline gap-1.5 text-sm text-muted-foreground">
+        <span className="font-bold text-foreground tabular-nums">{totalCandidates}</span>
+        <span>candidates</span>
+        <span className="text-muted-foreground/60 mx-1">·</span>
+        <span>across</span>
+        <span className="font-semibold text-foreground tabular-nums">{workflowBlocks.filter(b => b.count > 0).length}</span>
+        <span>active states</span>
+      </div>
+
       {/* Pipeline */}
       <div className="flex items-stretch gap-0">
         {blocksByStage.map((stage, stageIdx) => (
           <div key={stage.id} className="flex items-stretch flex-1 min-w-0">
             {/* Stage column */}
-            <div className="flex-1 min-w-0 bg-card rounded-xl border-2 border-border overflow-hidden">
+            <div className="flex-1 min-w-0 bg-card rounded-xl border border-border overflow-hidden">
               {/* Stage header */}
-              <div className="px-4 py-3 border-b-2 border-border bg-muted/30 flex items-center gap-3">
-                {/* Big step number */}
-                <span className="text-4xl font-black tabular-nums text-foreground/10 leading-none select-none">
-                  {String(stage.number).padStart(2, "0")}
-                </span>
-                <div className="flex-1 min-w-0">
-                  <h3 className="text-sm font-extrabold uppercase tracking-widest text-foreground">
+              <div className="px-4 py-3 flex items-baseline justify-between">
+                <div className="flex items-baseline gap-2">
+                  <span className="text-xs font-medium text-muted-foreground/40 tabular-nums">
+                    {String(stage.number).padStart(2, "0")}
+                  </span>
+                  <h3 className="text-xs font-bold uppercase tracking-widest text-foreground">
                     {stage.label}
                   </h3>
-                  <p className="text-xs text-muted-foreground font-medium tabular-nums">
-                    {stage.total} candidate{stage.total !== 1 ? "s" : ""}
-                  </p>
                 </div>
+                <span className="text-xs font-semibold text-muted-foreground tabular-nums">
+                  {stage.total}
+                </span>
               </div>
+
+              {/* Divider */}
+              <div className="mx-3 border-t border-border" />
+
               {/* Blocks */}
-              <div className="flex flex-col gap-1.5 p-2.5">
+              <div className="flex flex-col gap-1 p-2.5 pt-2">
                 {stage.blocks.map((block) => (
                   <WorkflowBlockCard
                     key={block.id}
@@ -92,20 +103,14 @@ export function WorkflowDashboard() {
               </div>
             </div>
 
-            {/* Arrow connector */}
+            {/* Connector */}
             {stageIdx < blocksByStage.length - 1 && (
-              <div className="flex items-center px-2 shrink-0">
-                <ChevronRight className="h-5 w-5 text-muted-foreground/30" />
+              <div className="flex items-center px-1.5 shrink-0">
+                <ChevronRight className="h-4 w-4 text-border" />
               </div>
             )}
           </div>
         ))}
-      </div>
-
-      {/* Summary footer */}
-      <div className="mt-3 flex items-center gap-2 text-xs text-muted-foreground">
-        <span className="font-semibold text-foreground">{totalCandidates}</span> total candidates across
-        <span className="font-semibold text-foreground">{workflowBlocks.filter(b => b.count > 0).length}</span> active states
       </div>
     </div>
   );
