@@ -105,8 +105,11 @@ export function WorkflowDashboard() {
 
             {/* Connector */}
             {stageIdx < blocksByStage.length - 1 && (
-              <div className="flex items-center px-1.5 shrink-0">
-                <ChevronRight className="h-4 w-4 text-border" />
+              <div className="flex items-center px-1 shrink-0">
+                <div className="flex items-center">
+                  <div className="w-3 h-px bg-border" />
+                  <ChevronRight className="h-4 w-4 text-muted-foreground/50 -ml-1.5" />
+                </div>
               </div>
             )}
           </div>
