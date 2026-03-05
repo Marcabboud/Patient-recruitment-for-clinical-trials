@@ -3,6 +3,7 @@ import { workflowStages } from "@/data/mockData";
 import { WorkflowBlock as WorkflowBlockType, StateColorKey } from "@/data/types";
 import { cn } from "@/lib/utils";
 import { ChevronRight } from "lucide-react";
+import { ArchiveBox } from "@/components/ArchivePanel";
 
 const colorMap: Record<StateColorKey, { bg: string; text: string; selectedBorder: string }> = {
   new: { bg: "bg-state-new-bg", text: "text-state-new", selectedBorder: "border-state-new/50" },
@@ -57,13 +58,16 @@ export function WorkflowDashboard() {
   return (
     <div className="px-6 pt-5 pb-3">
       {/* Summary line */}
-      <div className="mb-3 flex items-baseline gap-1.5 text-sm text-muted-foreground">
-        <span className="font-bold text-foreground tabular-nums">{totalCandidates}</span>
-        <span>candidates</span>
-        <span className="text-muted-foreground/60 mx-1">·</span>
-        <span>across</span>
-        <span className="font-semibold text-foreground tabular-nums">{workflowBlocks.filter(b => b.count > 0).length}</span>
-        <span>active states</span>
+      <div className="mb-3 flex items-center justify-between">
+        <div className="flex items-baseline gap-1.5 text-sm text-muted-foreground">
+          <span className="font-bold text-foreground tabular-nums">{totalCandidates}</span>
+          <span>candidates</span>
+          <span className="text-muted-foreground/60 mx-1">·</span>
+          <span>across</span>
+          <span className="font-semibold text-foreground tabular-nums">{workflowBlocks.filter(b => b.count > 0).length}</span>
+          <span>active states</span>
+        </div>
+        <ArchiveBox />
       </div>
 
       {/* Pipeline */}

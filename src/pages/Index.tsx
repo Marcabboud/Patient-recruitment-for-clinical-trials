@@ -3,7 +3,6 @@ import { TopBar } from "@/components/TopBar";
 import { WorkflowDashboard } from "@/components/WorkflowDashboard";
 import { CandidateList } from "@/components/CandidateList";
 import { CandidateProfile } from "@/components/CandidateProfile";
-import { ArchivePanel } from "@/components/ArchivePanel";
 
 function StudyBanner() {
   const { currentStudy } = useAppState();
@@ -37,7 +36,6 @@ const Index = () => {
         <main className="flex-1 overflow-auto">
           <WorkflowDashboard />
           <CandidateList />
-          <ArchivePanel />
         </main>
         <CandidateProfile />
       </div>
