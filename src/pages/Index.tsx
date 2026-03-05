@@ -36,8 +36,8 @@ const Index = () => {
         <StudyBanner />
         <main className="flex-1 overflow-auto">
           <WorkflowDashboard />
-          <ArchivePanel />
           <CandidateList />
+          <ArchivePanel />
         </main>
         <CandidateProfile />
       </div>
