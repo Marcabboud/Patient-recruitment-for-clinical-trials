@@ -3,6 +3,8 @@ import { TopBar } from "@/components/TopBar";
 import { WorkflowDashboard } from "@/components/WorkflowDashboard";
 import { CandidateList } from "@/components/CandidateList";
 import { CandidateProfile } from "@/components/CandidateProfile";
+import { CRODashboard } from "@/components/CRODashboard";
+import { SponsorReport } from "@/components/SponsorReport";
 
 function StudyBanner() {
   const { currentStudy } = useAppState();
@@ -27,17 +29,35 @@ function StudyBanner() {
   );
 }
 
+function MainContent() {
+  const { currentRole } = useAppState();
+
+  if (currentRole === "cro") {
+    return <CRODashboard />;
+  }
+
+  if (currentRole === "sponsor") {
+    return <SponsorReport />;
+  }
+
+  return (
+    <>
+      <StudyBanner />
+      <main className="flex-1 overflow-auto">
+        <WorkflowDashboard />
+        <CandidateList />
+      </main>
+      <CandidateProfile />
+    </>
+  );
+}
+
 const Index = () => {
   return (
     <AppProvider>
       <div className="min-h-screen flex flex-col bg-background">
         <TopBar />
-        <StudyBanner />
-        <main className="flex-1 overflow-auto">
-          <WorkflowDashboard />
-          <CandidateList />
-        </main>
-        <CandidateProfile />
+        <MainContent />
       </div>
     </AppProvider>
   );
