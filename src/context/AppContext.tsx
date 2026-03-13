@@ -2,6 +2,8 @@ import React, { createContext, useContext, useState, useCallback } from "react";
 import { Study, WorkflowBlock, Candidate } from "@/data/types";
 import { studies, workflowBlocksByStudy, getCandidatesForStudyState } from "@/data/mockData";
 
+export type UserRole = "site" | "cro" | "sponsor";
+
 interface AppState {
   currentStudy: Study;
   studies: Study[];
@@ -9,6 +11,8 @@ interface AppState {
   selectedBlockId: string | null;
   candidates: Candidate[];
   selectedCandidate: Candidate | null;
+  currentRole: UserRole;
+  setCurrentRole: (role: UserRole) => void;
   setCurrentStudy: (studyId: string) => void;
   selectBlock: (blockId: string | null) => void;
   selectCandidate: (candidate: Candidate | null) => void;
