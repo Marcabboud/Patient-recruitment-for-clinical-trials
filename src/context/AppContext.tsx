@@ -22,6 +22,7 @@ interface AppState {
 const AppContext = createContext<AppState | null>(null);
 
 export function AppProvider({ children }: { children: React.ReactNode }) {
+  const [currentRole, setCurrentRole] = useState<UserRole>("site");
   const [currentStudyId, setCurrentStudyId] = useState(studies[0].id);
   const [selectedBlockId, setSelectedBlockId] = useState<string | null>(null);
   const [selectedCandidate, setSelectedCandidate] = useState<Candidate | null>(null);
