@@ -7,6 +7,7 @@ export const studies: Study[] = [
     protocol: "DM-204-US",
     sponsor: "Meridian Therapeutics",
     status: "Recruiting",
+    therapeuticArea: "Endocrinology",
   },
   {
     id: "study-2",
@@ -14,6 +15,7 @@ export const studies: Study[] = [
     protocol: "HT-301-GL",
     sponsor: "Cardium Pharma",
     status: "Recruiting",
+    therapeuticArea: "Cardiology",
   },
   {
     id: "study-3",
@@ -21,7 +23,54 @@ export const studies: Study[] = [
     protocol: "AS-108-EU",
     sponsor: "Respira Labs",
     status: "Pre-Screening",
+    therapeuticArea: "Pulmonology",
   },
+];
+
+// ---- CRO / Sponsor shared site data ----
+
+export interface SiteInfo {
+  id: string;
+  name: string;
+  country: string;
+}
+
+export interface StudySiteMetrics {
+  siteId: string;
+  studyId: string;
+  enrolled: number;
+  target: number;
+  referred: number;
+  screened: number;
+  eligible: number;
+  disqualRate: number;
+  avgScreeningDays: number;
+  status: "on-track" | "behind";
+}
+
+export const sites: SiteInfo[] = [
+  { id: "site-1", name: "Beirut Medical Center", country: "Lebanon" },
+  { id: "site-2", name: "Mount Lebanon Hospital", country: "Lebanon" },
+  { id: "site-3", name: "Dubai Clinical Research Hub", country: "UAE" },
+  { id: "site-4", name: "Riyadh University Hospital", country: "Saudi Arabia" },
+  { id: "site-5", name: "Jeddah General Hospital", country: "Saudi Arabia" },
+];
+
+export const studySiteMetrics: StudySiteMetrics[] = [
+  // study-1 (Diabetes) — 3 sites
+  { siteId: "site-1", studyId: "study-1", enrolled: 12, target: 20, referred: 38, screened: 28, eligible: 18, disqualRate: 10, avgScreeningDays: 7, status: "on-track" },
+  { siteId: "site-3", studyId: "study-1", enrolled: 15, target: 20, referred: 42, screened: 32, eligible: 22, disqualRate: 8, avgScreeningDays: 5, status: "on-track" },
+  { siteId: "site-4", studyId: "study-1", enrolled: 5, target: 20, referred: 30, screened: 18, eligible: 10, disqualRate: 20, avgScreeningDays: 12, status: "behind" },
+
+  // study-2 (Hypertension) — 4 sites
+  { siteId: "site-1", studyId: "study-2", enrolled: 8, target: 15, referred: 25, screened: 18, eligible: 12, disqualRate: 14, avgScreeningDays: 9, status: "on-track" },
+  { siteId: "site-2", studyId: "study-2", enrolled: 4, target: 15, referred: 22, screened: 12, eligible: 7, disqualRate: 26, avgScreeningDays: 14, status: "behind" },
+  { siteId: "site-3", studyId: "study-2", enrolled: 10, target: 15, referred: 28, screened: 22, eligible: 15, disqualRate: 7, avgScreeningDays: 6, status: "on-track" },
+  { siteId: "site-5", studyId: "study-2", enrolled: 6, target: 15, referred: 20, screened: 14, eligible: 9, disqualRate: 16, avgScreeningDays: 10, status: "behind" },
+
+  // study-3 (Asthma) — 2 sites
+  { siteId: "site-2", studyId: "study-3", enrolled: 2, target: 10, referred: 12, screened: 8, eligible: 4, disqualRate: 22, avgScreeningDays: 13, status: "behind" },
+  { siteId: "site-5", studyId: "study-3", enrolled: 0, target: 10, referred: 8, screened: 4, eligible: 2, disqualRate: 15, avgScreeningDays: 11, status: "behind" },
 ];
 
 export const workflowStages: WorkflowStage[] = [

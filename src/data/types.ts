@@ -4,6 +4,7 @@ export interface Study {
   protocol: string;
   sponsor: string;
   status: string;
+  therapeuticArea: string;
 }
 
 export interface WorkflowStage {
