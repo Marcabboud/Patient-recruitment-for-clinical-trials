@@ -67,6 +67,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         selectedBlockId,
         candidates,
         selectedCandidate,
+        currentRole,
+        setCurrentRole,
         setCurrentStudy,
         selectBlock,
         selectCandidate,
