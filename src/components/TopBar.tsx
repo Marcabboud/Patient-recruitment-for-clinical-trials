@@ -44,26 +44,27 @@ export function TopBar() {
           </SelectContent>
         </Select>
 
-        <div className="flex-1 flex justify-center items-center gap-3">
-          <Select value={currentStudy.id} onValueChange={setCurrentStudy}>
-            <SelectTrigger className="w-[360px] bg-topbar border-topbar-foreground/20 text-topbar-foreground hover:bg-topbar-foreground/10 focus:ring-topbar-foreground/30 text-sm h-9">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent className="bg-popover border-border">
-              {studies.map((study) => (
-                <SelectItem key={study.id} value={study.id} className="text-sm">
-                  <div className="flex flex-col">
-                    <span>{study.name}</span>
-                    <span className="text-xs text-muted-foreground">
-                      {study.protocol} · {study.sponsor}
-                    </span>
-                  </div>
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+        {/* Study selector — only for Site role */}
+        {currentRole === "site" && (
+          <div className="flex-1 flex justify-center items-center gap-3">
+            <Select value={currentStudy.id} onValueChange={setCurrentStudy}>
+              <SelectTrigger className="w-[360px] bg-topbar border-topbar-foreground/20 text-topbar-foreground hover:bg-topbar-foreground/10 focus:ring-topbar-foreground/30 text-sm h-9">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent className="bg-popover border-border">
+                {studies.map((study) => (
+                  <SelectItem key={study.id} value={study.id} className="text-sm">
+                    <div className="flex flex-col">
+                      <span>{study.name}</span>
+                      <span className="text-xs text-muted-foreground">
+                        {study.protocol} · {study.sponsor}
+                      </span>
+                    </div>
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
 
-          {currentRole === "site" && (
             <Button
               variant="outline"
               size="sm"
@@ -73,13 +74,18 @@ export function TopBar() {
               <Plus className="h-3.5 w-3.5" />
               Add Protocol
             </Button>
-          )}
-        </div>
+          </div>
+        )}
+
+        {/* CRO/Sponsor: just fill space */}
+        {currentRole !== "site" && <div className="flex-1" />}
 
         <div className="flex items-center gap-4 text-sm">
-          <span className="text-topbar-foreground/60 text-xs">
-            {currentStudy.status}
-          </span>
+          {currentRole === "site" && (
+            <span className="text-topbar-foreground/60 text-xs">
+              {currentStudy.status}
+            </span>
+          )}
           <UserActivityDropdown />
         </div>
       </header>

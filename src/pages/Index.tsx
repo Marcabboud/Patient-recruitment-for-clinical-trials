@@ -3,8 +3,8 @@ import { TopBar } from "@/components/TopBar";
 import { WorkflowDashboard } from "@/components/WorkflowDashboard";
 import { CandidateList } from "@/components/CandidateList";
 import { CandidateProfile } from "@/components/CandidateProfile";
-import { CRODashboard } from "@/components/CRODashboard";
-import { SponsorReport } from "@/components/SponsorReport";
+import { CROLayout } from "@/components/cro/CROLayout";
+import { SponsorView } from "@/components/sponsor/SponsorView";
 
 function StudyBanner() {
   const { currentStudy } = useAppState();
@@ -33,11 +33,11 @@ function MainContent() {
   const { currentRole } = useAppState();
 
   if (currentRole === "cro") {
-    return <CRODashboard />;
+    return <CROLayout />;
   }
 
   if (currentRole === "sponsor") {
-    return <SponsorReport />;
+    return <SponsorView />;
   }
 
   return (
