@@ -15,6 +15,7 @@ import { SiteReportTab } from "./SiteReportTab";
 
 interface Props {
   siteId: string;
+  onOpenStudy?: (studyId: string) => void;
 }
 
 type TabId = "overview" | "history" | "indication" | "contacts" | "report";
