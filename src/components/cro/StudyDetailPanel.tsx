@@ -24,7 +24,7 @@ const tabDefs: { id: TabId; label: string }[] = [
   { id: "report", label: "Report" },
 ];
 
-export function StudyDetailPanel({ studyId, siteId }: Props) {
+export function StudyDetailPanel({ studyId, siteId, fullPage }: Props) {
   const [activeTab, setActiveTab] = useState<TabId>("overview");
   const study = croStudies.find(s => s.id === studyId)!;
   const metrics = croStudySiteMetrics.find(m => m.studyId === studyId && m.siteId === siteId)!;

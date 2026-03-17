@@ -82,7 +82,7 @@ export function SiteDetail({ siteId, onOpenStudy }: Props) {
 
       {/* Tab content */}
       {activeTab === "overview" && <OverviewTab siteId={siteId} />}
-      {activeTab === "history" && <HistoryTab siteId={siteId} />}
+      {activeTab === "history" && <HistoryTab siteId={siteId} onOpenStudy={onOpenStudy} />}
       {activeTab === "indication" && <IndicationTab siteId={siteId} />}
       {activeTab === "contacts" && <ContactsTab siteId={siteId} />}
       {activeTab === "report" && <SiteReportTab siteId={siteId} />}
