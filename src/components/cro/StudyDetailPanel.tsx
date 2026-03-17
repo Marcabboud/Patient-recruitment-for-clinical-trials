@@ -30,26 +30,34 @@ export function StudyDetailPanel({ studyId, siteId, fullPage }: Props) {
   const metrics = croStudySiteMetrics.find(m => m.studyId === studyId && m.siteId === siteId)!;
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
       {/* Panel header */}
-      <div className="flex items-center gap-2 flex-wrap text-xs text-muted-foreground">
-        <span className="font-bold text-foreground">{study.name}</span>
-        <span className="text-muted-foreground/40">·</span>
-        <span>{study.protocol}</span>
-        <span className="text-muted-foreground/40">·</span>
-        <span>{study.therapeuticArea}</span>
-        <span className="text-muted-foreground/40">·</span>
-        <span>{study.phase}</span>
-        <span className="text-muted-foreground/40">·</span>
-        <span>{study.startDate}</span>
-        <Badge variant="outline" className={cn(
-          "text-[10px] font-semibold ml-1",
-          study.status === "Live"
-            ? "border-state-enrolled/30 bg-state-enrolled-bg text-state-enrolled"
-            : "border-border text-muted-foreground"
-        )}>
-          {study.status}
-        </Badge>
+      <div>
+        <h1 className={cn(fullPage ? "text-xl font-black text-foreground" : "text-sm font-bold text-foreground")}>
+          {study.name}
+        </h1>
+        <div className="flex items-center gap-2 flex-wrap text-xs text-muted-foreground mt-1">
+          <span className="font-semibold text-foreground">{study.protocol}</span>
+          <span className="text-muted-foreground/40">·</span>
+          <span>{study.therapeuticArea}</span>
+          <span className="text-muted-foreground/40">·</span>
+          <span>{study.phase}</span>
+          <span className="text-muted-foreground/40">·</span>
+          <span>{study.startDate}</span>
+          <Badge variant="outline" className={cn(
+            "text-[10px] font-semibold ml-1",
+            study.status === "Live"
+              ? "border-state-enrolled/30 bg-state-enrolled-bg text-state-enrolled"
+              : "border-border text-muted-foreground"
+          )}>
+            {study.status}
+          </Badge>
+        </div>
+        {fullPage && (
+          <p className="text-xs text-muted-foreground mt-1">
+            Site: {croSites.find(s => s.id === siteId)?.name} · {croSites.find(s => s.id === siteId)?.country}
+          </p>
+        )}
       </div>
 
       {/* Sub-tabs */}
