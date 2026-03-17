@@ -10,7 +10,6 @@ import {
   getSiteMetrics, getSiteStudies, getSiteActiveStudies, getSiteCompletedStudies,
   getSiteAvgEnrollmentRate, getSiteAvgDisqualRate, getSiteIndications, getSiteTargetHitRate,
 } from "@/data/croData";
-import { StudyDetailPanel } from "./StudyDetailPanel";
 import { SiteReportTab } from "./SiteReportTab";
 
 interface Props {
