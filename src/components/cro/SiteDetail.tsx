@@ -143,13 +143,54 @@ function OverviewTab({ siteId }: { siteId: string }) {
 
 // ──────── Tab 2: Performance History ────────
 
-function HistoryTab({ siteId }: { siteId: string }) {
+function HistoryTab({ siteId, onOpenStudy }: { siteId: string; onOpenStudy?: (studyId: string) => void }) {
   const activeStudies = getSiteActiveStudies(siteId);
   const completedStudies = getSiteCompletedStudies(siteId);
-  const [expandedStudyId, setExpandedStudyId] = useState<string | null>(null);
 
-  const toggleStudy = (studyId: string) => {
-    setExpandedStudyId(prev => prev === studyId ? null : studyId);
+  const StudyRow = ({ study, showEndDate }: { study: any; showEndDate?: boolean }) => {
+    const m = croStudySiteMetrics.find(x => x.siteId === siteId && x.studyId === study.id);
+    if (!m) return null;
+    const pct = m.target > 0 ? Math.round((m.enrolled / m.target) * 100) : 0;
+    const isLive = study.status === "Live";
+
+    return (
+      <button
+        onClick={() => onOpenStudy?.(study.id)}
+        className="w-full text-left group"
+      >
+        <Card className="transition-colors group-hover:border-primary/30">
+          <CardContent className="p-4">
+            <div className="flex items-center gap-3">
+              <ChevronRight className="h-3.5 w-3.5 text-muted-foreground shrink-0 group-hover:text-primary transition-colors" />
+              <div className="flex-1 grid grid-cols-7 gap-3 items-center text-xs">
+                <span className="font-semibold text-foreground">{study.protocol}</span>
+                <span className="text-muted-foreground col-span-2 truncate">{study.name}</span>
+                <span className="text-muted-foreground">{study.therapeuticArea}</span>
+                <span className="text-muted-foreground">
+                  {showEndDate ? `${study.startDate} → ${study.endDate}` : study.startDate}
+                </span>
+                {isLive ? (
+                  <div className="flex items-center gap-1.5">
+                    <Progress value={pct} className={cn("h-1.5 flex-1", pct < 40 && "[&>div]:bg-state-disqualified")} />
+                    <span className="font-bold tabular-nums text-foreground">{m.enrolled}/{m.target}</span>
+                  </div>
+                ) : (
+                  <span className="font-bold tabular-nums text-foreground">{m.enrolled}/{m.target}</span>
+                )}
+                <Badge variant="outline" className={cn(
+                  "text-[10px] font-semibold justify-self-end",
+                  isLive
+                    ? "border-state-enrolled/30 bg-state-enrolled-bg text-state-enrolled"
+                    : "border-border text-muted-foreground"
+                )}>
+                  {study.status === "Live" ? "Live" : "Completed"}
+                </Badge>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      </button>
+    );
   };
 
   return (
@@ -161,46 +202,9 @@ function HistoryTab({ siteId }: { siteId: string }) {
           <Badge variant="outline" className="text-[10px] font-semibold">{activeStudies.length}</Badge>
         </div>
         <div className="space-y-1">
-          {activeStudies.map(study => {
-            const m = croStudySiteMetrics.find(x => x.siteId === siteId && x.studyId === study.id);
-            if (!m) return null;
-            const pct = m.target > 0 ? Math.round((m.enrolled / m.target) * 100) : 0;
-            const isExpanded = expandedStudyId === study.id;
-            return (
-              <div key={study.id}>
-                <button
-                  onClick={() => toggleStudy(study.id)}
-                  className="w-full text-left"
-                >
-                  <Card className={cn(isExpanded && "border-primary/30")}>
-                    <CardContent className="p-4">
-                      <div className="flex items-center gap-2">
-                        {isExpanded ? <ChevronDown className="h-3.5 w-3.5 text-muted-foreground shrink-0" /> : <ChevronRight className="h-3.5 w-3.5 text-muted-foreground shrink-0" />}
-                        <div className="flex-1 grid grid-cols-7 gap-3 items-center text-xs">
-                          <span className="font-semibold text-foreground">{study.protocol}</span>
-                          <span className="text-muted-foreground col-span-2 truncate">{study.name}</span>
-                          <span className="text-muted-foreground">{study.therapeuticArea}</span>
-                          <span className="text-muted-foreground">{study.startDate}</span>
-                          <div className="flex items-center gap-1.5">
-                            <Progress value={pct} className={cn("h-1.5 flex-1", pct < 40 && "[&>div]:bg-state-disqualified")} />
-                            <span className="font-bold tabular-nums text-foreground">{m.enrolled}/{m.target}</span>
-                          </div>
-                          <Badge variant="outline" className="text-[10px] font-semibold border-state-enrolled/30 bg-state-enrolled-bg text-state-enrolled justify-self-end">
-                            Live
-                          </Badge>
-                        </div>
-                      </div>
-                    </CardContent>
-                  </Card>
-                </button>
-                {isExpanded && (
-                  <div className="ml-2 border-l-2 border-primary/20 pl-4 py-3">
-                    <StudyDetailPanel studyId={study.id} siteId={siteId} />
-                  </div>
-                )}
-              </div>
-            );
-          })}
+          {activeStudies.map(study => (
+            <StudyRow key={study.id} study={study} />
+          ))}
         </div>
       </div>
 
@@ -211,43 +215,9 @@ function HistoryTab({ siteId }: { siteId: string }) {
           <Badge variant="outline" className="text-[10px] font-semibold">{completedStudies.length}</Badge>
         </div>
         <div className="space-y-1">
-          {completedStudies.map(study => {
-            const m = croStudySiteMetrics.find(x => x.siteId === siteId && x.studyId === study.id);
-            if (!m) return null;
-            const pct = m.target > 0 ? Math.round((m.enrolled / m.target) * 100) : 0;
-            const isExpanded = expandedStudyId === study.id;
-            return (
-              <div key={study.id}>
-                <button
-                  onClick={() => toggleStudy(study.id)}
-                  className="w-full text-left"
-                >
-                  <Card className={cn(isExpanded && "border-primary/30")}>
-                    <CardContent className="p-4">
-                      <div className="flex items-center gap-2">
-                        {isExpanded ? <ChevronDown className="h-3.5 w-3.5 text-muted-foreground shrink-0" /> : <ChevronRight className="h-3.5 w-3.5 text-muted-foreground shrink-0" />}
-                        <div className="flex-1 grid grid-cols-7 gap-3 items-center text-xs">
-                          <span className="font-semibold text-foreground">{study.protocol}</span>
-                          <span className="text-muted-foreground col-span-2 truncate">{study.name}</span>
-                          <span className="text-muted-foreground">{study.therapeuticArea}</span>
-                          <span className="text-muted-foreground">{study.startDate} → {study.endDate}</span>
-                          <span className="font-bold tabular-nums text-foreground">{m.enrolled}/{m.target}</span>
-                          <Badge variant="outline" className="text-[10px] font-semibold border-border text-muted-foreground justify-self-end">
-                            Completed
-                          </Badge>
-                        </div>
-                      </div>
-                    </CardContent>
-                  </Card>
-                </button>
-                {isExpanded && (
-                  <div className="ml-2 border-l-2 border-primary/20 pl-4 py-3">
-                    <StudyDetailPanel studyId={study.id} siteId={siteId} />
-                  </div>
-                )}
-              </div>
-            );
-          })}
+          {completedStudies.map(study => (
+            <StudyRow key={study.id} study={study} showEndDate />
+          ))}
         </div>
       </div>
     </div>
