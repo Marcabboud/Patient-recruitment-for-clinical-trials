@@ -12,6 +12,7 @@ import { useToast } from "@/hooks/use-toast";
 interface Props {
   studyId: string;
   siteId: string;
+  fullPage?: boolean;
 }
 
 type TabId = "overview" | "funnel" | "team" | "report";
