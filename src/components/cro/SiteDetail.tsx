@@ -28,7 +28,7 @@ const tabs: { id: TabId; label: string }[] = [
   { id: "report", label: "Report" },
 ];
 
-export function SiteDetail({ siteId }: Props) {
+export function SiteDetail({ siteId, onOpenStudy }: Props) {
   const [activeTab, setActiveTab] = useState<TabId>("overview");
   const site = croSites.find(s => s.id === siteId)!;
   const activeStudies = getSiteActiveStudies(siteId);
