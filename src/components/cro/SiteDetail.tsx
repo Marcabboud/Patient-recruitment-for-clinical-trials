@@ -4,7 +4,7 @@ import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
-import { Building2, TrendingUp, XCircle, FlaskConical, ShieldCheck, ChevronDown, ChevronRight } from "lucide-react";
+import { Building2, TrendingUp, XCircle, FlaskConical, ShieldCheck, ChevronRight } from "lucide-react";
 import {
   croSites, croStudies, croStudySiteMetrics,
   getSiteMetrics, getSiteStudies, getSiteActiveStudies, getSiteCompletedStudies,
