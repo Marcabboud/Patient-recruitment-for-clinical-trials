@@ -145,80 +145,114 @@ function OverviewTab({ siteId }: { siteId: string }) {
 function HistoryTab({ siteId, onOpenStudy }: { siteId: string; onOpenStudy?: (studyId: string) => void }) {
   const activeStudies = getSiteActiveStudies(siteId);
   const completedStudies = getSiteCompletedStudies(siteId);
+  const currentSite = croSites.find(s => s.id === siteId)!;
 
-  const StudyRow = ({ study, showEndDate }: { study: any; showEndDate?: boolean }) => {
-    const m = croStudySiteMetrics.find(x => x.siteId === siteId && x.studyId === study.id);
-    if (!m) return null;
-    const pct = m.target > 0 ? Math.round((m.enrolled / m.target) * 100) : 0;
-    const isLive = study.status === "Live";
-
+  const StudySection = ({ title, studies, showEndDate }: { title: string; studies: typeof activeStudies; showEndDate?: boolean }) => {
+    if (studies.length === 0) return null;
     return (
-      <button
-        onClick={() => onOpenStudy?.(study.id)}
-        className="w-full text-left group"
-      >
-        <Card className="transition-colors group-hover:border-primary/30">
-          <CardContent className="p-4">
-            <div className="flex items-center gap-3">
-              <ChevronRight className="h-3.5 w-3.5 text-muted-foreground shrink-0 group-hover:text-primary transition-colors" />
-              <div className="flex-1 grid grid-cols-7 gap-3 items-center text-xs">
-                <span className="font-semibold text-foreground">{study.protocol}</span>
-                <span className="text-muted-foreground col-span-2 truncate">{study.name}</span>
-                <span className="text-muted-foreground">{study.therapeuticArea}</span>
-                <span className="text-muted-foreground">
-                  {showEndDate ? `${study.startDate} → ${study.endDate}` : study.startDate}
-                </span>
-                {isLive ? (
-                  <div className="flex items-center gap-1.5">
-                    <Progress value={pct} className={cn("h-1.5 flex-1", pct < 40 && "[&>div]:bg-state-disqualified")} />
-                    <span className="font-bold tabular-nums text-foreground">{m.enrolled}/{m.target}</span>
-                  </div>
-                ) : (
-                  <span className="font-bold tabular-nums text-foreground">{m.enrolled}/{m.target}</span>
-                )}
-                <Badge variant="outline" className={cn(
-                  "text-[10px] font-semibold justify-self-end",
-                  isLive
-                    ? "border-state-enrolled/30 bg-state-enrolled-bg text-state-enrolled"
-                    : "border-border text-muted-foreground"
-                )}>
-                  {study.status === "Live" ? "Live" : "Completed"}
-                </Badge>
-              </div>
-            </div>
+      <div>
+        <div className="flex items-center gap-2 mb-3">
+          <h3 className="text-sm font-bold text-foreground">{title}</h3>
+          <Badge variant="outline" className="text-[10px] font-semibold">{studies.length}</Badge>
+        </div>
+        <Card>
+          <CardContent className="p-0">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="border-b border-border bg-muted/50">
+                  <th className="text-left px-4 py-2.5 text-xs font-semibold text-muted-foreground">Protocol</th>
+                  <th className="text-left px-4 py-2.5 text-xs font-semibold text-muted-foreground">Study Name</th>
+                  <th className="text-left px-4 py-2.5 text-xs font-semibold text-muted-foreground">Indication</th>
+                  <th className="text-left px-4 py-2.5 text-xs font-semibold text-muted-foreground">Sites</th>
+                  <th className="text-left px-4 py-2.5 text-xs font-semibold text-muted-foreground">
+                    {showEndDate ? "Period" : "Started"}
+                  </th>
+                  <th className="text-left px-4 py-2.5 text-xs font-semibold text-muted-foreground w-36">Enrolled</th>
+                  <th className="text-right px-4 py-2.5 text-xs font-semibold text-muted-foreground">Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                {studies.map(study => {
+                  const m = croStudySiteMetrics.find(x => x.siteId === siteId && x.studyId === study.id);
+                  if (!m) return null;
+                  const pct = m.target > 0 ? Math.round((m.enrolled / m.target) * 100) : 0;
+                  const isLive = study.status === "Live";
+                  const otherSites = study.siteIds
+                    .filter(id => id !== siteId)
+                    .map(id => croSites.find(s => s.id === id))
+                    .filter(Boolean);
+                  const isMultiSite = study.siteIds.length > 1;
+
+                  return (
+                    <tr
+                      key={study.id}
+                      onClick={() => onOpenStudy?.(study.id)}
+                      className="border-b border-border last:border-0 hover:bg-muted/30 cursor-pointer transition-colors group"
+                    >
+                      <td className="px-4 py-3">
+                        <span className="font-semibold text-foreground group-hover:text-primary transition-colors">
+                          {study.protocol}
+                        </span>
+                      </td>
+                      <td className="px-4 py-3 text-muted-foreground max-w-[180px] truncate">{study.name}</td>
+                      <td className="px-4 py-3 text-muted-foreground">{study.therapeuticArea}</td>
+                      <td className="px-4 py-3">
+                        {isMultiSite ? (
+                          <div className="space-y-0.5">
+                            <Badge variant="outline" className="text-[10px] font-semibold border-primary/20 text-primary bg-primary/5">
+                              {study.siteIds.length} sites
+                            </Badge>
+                            <p className="text-[10px] text-muted-foreground leading-tight">
+                              Also at {otherSites.map(s => s!.name).join(", ")}
+                            </p>
+                          </div>
+                        ) : (
+                          <span className="text-xs text-muted-foreground">This site only</span>
+                        )}
+                      </td>
+                      <td className="px-4 py-3 text-muted-foreground text-xs">
+                        {showEndDate ? (
+                          <span>{study.startDate} → {study.endDate}</span>
+                        ) : (
+                          study.startDate
+                        )}
+                      </td>
+                      <td className="px-4 py-3">
+                        <div className="flex items-center gap-2">
+                          <Progress value={pct} className={cn("h-1.5 flex-1", pct < 40 && "[&>div]:bg-state-disqualified")} />
+                          <span className="font-bold tabular-nums text-foreground text-xs whitespace-nowrap">
+                            {m.enrolled}/{m.target}
+                          </span>
+                        </div>
+                      </td>
+                      <td className="px-4 py-3 text-right">
+                        <Badge variant="outline" className={cn(
+                          "text-[10px] font-semibold",
+                          isLive
+                            ? "border-state-enrolled/30 bg-state-enrolled-bg text-state-enrolled"
+                            : "border-border text-muted-foreground"
+                        )}>
+                          {study.status}
+                        </Badge>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
           </CardContent>
         </Card>
-      </button>
+      </div>
     );
   };
 
   return (
     <div className="space-y-6">
-      {/* Active Studies */}
-      <div>
-        <div className="flex items-center gap-2 mb-3">
-          <h3 className="text-sm font-bold text-foreground">Active Studies</h3>
-          <Badge variant="outline" className="text-[10px] font-semibold">{activeStudies.length}</Badge>
-        </div>
-        <div className="space-y-1">
-          {activeStudies.map(study => (
-            <StudyRow key={study.id} study={study} />
-          ))}
-        </div>
-      </div>
-
-      {/* Completed Studies */}
-      <div>
-        <div className="flex items-center gap-2 mb-3">
-          <h3 className="text-sm font-bold text-foreground">Completed Studies</h3>
-          <Badge variant="outline" className="text-[10px] font-semibold">{completedStudies.length}</Badge>
-        </div>
-        <div className="space-y-1">
-          {completedStudies.map(study => (
-            <StudyRow key={study.id} study={study} showEndDate />
-          ))}
-        </div>
-      </div>
+      <StudySection title="Active Studies" studies={activeStudies} />
+      <StudySection title="Completed Studies" studies={completedStudies} showEndDate />
+      {activeStudies.length === 0 && completedStudies.length === 0 && (
+        <p className="text-sm text-muted-foreground text-center py-8">No studies found for this site.</p>
+      )}
     </div>
   );
 }
