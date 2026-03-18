@@ -5,7 +5,7 @@ import { Progress } from "@/components/ui/progress";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
-import { Users, TrendingUp, XCircle, Clock, Copy, Loader2 } from "lucide-react";
+import { Users, TrendingUp, XCircle, Clock, Copy, Loader2, Building2 } from "lucide-react";
 import { croStudies, croStudySiteMetrics, croSites, getStudySiteComparison } from "@/data/croData";
 import { useToast } from "@/hooks/use-toast";
 
