@@ -53,11 +53,35 @@ export function StudyDetailPanel({ studyId, siteId, fullPage }: Props) {
             {study.status}
           </Badge>
         </div>
-        {fullPage && (
-          <p className="text-xs text-muted-foreground mt-1">
-            Site: {croSites.find(s => s.id === siteId)?.name} · {croSites.find(s => s.id === siteId)?.country}
-          </p>
-        )}
+
+        {/* Clear site context banner */}
+        {(() => {
+          const currentSite = croSites.find(s => s.id === siteId);
+          const isMultiSite = study.siteIds.length > 1;
+          const otherSites = study.siteIds
+            .filter((id: string) => id !== siteId)
+            .map((id: string) => croSites.find(s => s.id === id))
+            .filter(Boolean);
+          return (
+            <div className={cn(
+              "mt-3 rounded-lg border px-4 py-3",
+              "border-primary/20 bg-primary/5"
+            )}>
+              <div className="flex items-center gap-2">
+                <Building2 className="h-4 w-4 text-primary shrink-0" />
+                <p className="text-sm font-semibold text-foreground">
+                  Viewing {currentSite?.name}'s participation
+                </p>
+              </div>
+              {isMultiSite && (
+                <p className="text-xs text-muted-foreground mt-1 ml-6">
+                  This study runs across {study.siteIds.length} sites. Also participating: {otherSites.map((s: any) => `${s.name} (${s.country})`).join(", ")}.
+                  Cross-site comparison is available in the Overview tab below.
+                </p>
+              )}
+            </div>
+          );
+        })()}
       </div>
 
       {/* Sub-tabs */}
