@@ -163,11 +163,11 @@ function HistoryTab({ siteId, onOpenStudy }: { siteId: string; onOpenStudy?: (st
                   <th className="text-left px-4 py-2.5 text-xs font-semibold text-muted-foreground">Protocol</th>
                   <th className="text-left px-4 py-2.5 text-xs font-semibold text-muted-foreground">Study Name</th>
                   <th className="text-left px-4 py-2.5 text-xs font-semibold text-muted-foreground">Indication</th>
-                  <th className="text-left px-4 py-2.5 text-xs font-semibold text-muted-foreground">Sites</th>
                   <th className="text-left px-4 py-2.5 text-xs font-semibold text-muted-foreground">
                     {showEndDate ? "Period" : "Started"}
                   </th>
-                  <th className="text-left px-4 py-2.5 text-xs font-semibold text-muted-foreground w-36">Enrolled</th>
+                  <th className="text-left px-4 py-2.5 text-xs font-semibold text-muted-foreground w-36">This Site</th>
+                  <th className="text-center px-4 py-2.5 text-xs font-semibold text-muted-foreground">Disqual</th>
                   <th className="text-right px-4 py-2.5 text-xs font-semibold text-muted-foreground">Status</th>
                 </tr>
               </thead>
@@ -177,11 +177,6 @@ function HistoryTab({ siteId, onOpenStudy }: { siteId: string; onOpenStudy?: (st
                   if (!m) return null;
                   const pct = m.target > 0 ? Math.round((m.enrolled / m.target) * 100) : 0;
                   const isLive = study.status === "Live";
-                  const otherSites = study.siteIds
-                    .filter(id => id !== siteId)
-                    .map(id => croSites.find(s => s.id === id))
-                    .filter(Boolean);
-                  const isMultiSite = study.siteIds.length > 1;
 
                   return (
                     <tr
@@ -190,26 +185,17 @@ function HistoryTab({ siteId, onOpenStudy }: { siteId: string; onOpenStudy?: (st
                       className="border-b border-border last:border-0 hover:bg-muted/30 cursor-pointer transition-colors group"
                     >
                       <td className="px-4 py-3">
-                        <span className="font-semibold text-foreground group-hover:text-primary transition-colors">
-                          {study.protocol}
-                        </span>
+                        <div>
+                          <span className="font-semibold text-foreground group-hover:text-primary transition-colors">
+                            {study.protocol}
+                          </span>
+                          {study.siteIds.length > 1 && (
+                            <p className="text-[10px] text-muted-foreground mt-0.5">{study.siteIds.length} sites total</p>
+                          )}
+                        </div>
                       </td>
                       <td className="px-4 py-3 text-muted-foreground max-w-[180px] truncate">{study.name}</td>
                       <td className="px-4 py-3 text-muted-foreground">{study.therapeuticArea}</td>
-                      <td className="px-4 py-3">
-                        {isMultiSite ? (
-                          <div className="space-y-0.5">
-                            <Badge variant="outline" className="text-[10px] font-semibold border-primary/20 text-primary bg-primary/5">
-                              {study.siteIds.length} sites
-                            </Badge>
-                            <p className="text-[10px] text-muted-foreground leading-tight">
-                              Also at {otherSites.map(s => s!.name).join(", ")}
-                            </p>
-                          </div>
-                        ) : (
-                          <span className="text-xs text-muted-foreground">This site only</span>
-                        )}
-                      </td>
                       <td className="px-4 py-3 text-muted-foreground text-xs">
                         {showEndDate ? (
                           <span>{study.startDate} → {study.endDate}</span>
@@ -225,6 +211,7 @@ function HistoryTab({ siteId, onOpenStudy }: { siteId: string; onOpenStudy?: (st
                           </span>
                         </div>
                       </td>
+                      <td className="px-4 py-3 text-center tabular-nums text-muted-foreground">{m.disqualRate}%</td>
                       <td className="px-4 py-3 text-right">
                         <Badge variant="outline" className={cn(
                           "text-[10px] font-semibold",
