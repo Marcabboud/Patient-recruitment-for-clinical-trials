@@ -1,8 +1,8 @@
 import { useState } from "react";
-import { CROSidebar } from "./CROSidebar";
+import { CROSidebar, SidebarMode } from "./CROSidebar";
 import { PortfolioOverview } from "./PortfolioOverview";
 import { SiteDetail } from "./SiteDetail";
-import { StudyDetailPanel } from "./StudyDetailPanel";
+import { StudyOverviewPage } from "./StudyOverviewPage";
 import { ChevronRight, LayoutDashboard, Building2, FlaskConical } from "lucide-react";
 import { croSites, croStudies } from "@/data/croData";
 import { cn } from "@/lib/utils";
@@ -15,10 +15,11 @@ export interface CRONavState {
 
 export function CROLayout() {
   const [nav, setNav] = useState<CRONavState>({ view: "portfolio", siteId: null, studyId: null });
+  const [sidebarMode, setSidebarMode] = useState<SidebarMode>("sites");
 
   const goPortfolio = () => setNav({ view: "portfolio", siteId: null, studyId: null });
   const goSite = (siteId: string) => setNav({ view: "site", siteId, studyId: null });
-  const goStudy = (studyId: string, siteId: string) => setNav({ view: "study", siteId, studyId });
+  const goStudy = (studyId: string, siteId?: string) => setNav({ view: "study", siteId: siteId || null, studyId });
 
   const site = nav.siteId ? croSites.find(s => s.id === nav.siteId) : null;
   const study = nav.studyId ? croStudies.find(s => s.id === nav.studyId) : null;
@@ -26,8 +27,12 @@ export function CROLayout() {
   return (
     <div className="flex-1 flex overflow-hidden">
       <CROSidebar
+        mode={sidebarMode}
+        onModeChange={setSidebarMode}
         selectedSiteId={nav.siteId}
+        selectedStudyId={nav.studyId}
         onSelectSite={(siteId) => siteId ? goSite(siteId) : goPortfolio()}
+        onSelectStudy={(studyId) => goStudy(studyId)}
       />
       <div className="flex-1 overflow-auto">
         {/* Breadcrumb Bar */}
@@ -45,30 +50,22 @@ export function CROLayout() {
             Portfolio
           </button>
 
-          {site && (
+          {nav.view === "site" && site && (
             <>
               <ChevronRight className="h-3.5 w-3.5 text-muted-foreground/50" />
-              <button
-                onClick={() => goSite(site.id)}
-                className={cn(
-                  "flex items-center gap-1.5 font-medium transition-colors",
-                  nav.view === "site"
-                    ? "text-foreground"
-                    : "text-muted-foreground hover:text-foreground"
-                )}
-              >
+              <span className="flex items-center gap-1.5 font-medium text-foreground">
                 <Building2 className="h-3.5 w-3.5" />
                 {site.name}
-              </button>
+              </span>
             </>
           )}
 
-          {study && (
+          {nav.view === "study" && study && (
             <>
               <ChevronRight className="h-3.5 w-3.5 text-muted-foreground/50" />
               <span className="flex items-center gap-1.5 font-medium text-foreground">
                 <FlaskConical className="h-3.5 w-3.5" />
-                {study.protocol}
+                {study.name}
               </span>
             </>
           )}
@@ -79,12 +76,10 @@ export function CROLayout() {
           <PortfolioOverview onSelectSite={goSite} />
         )}
         {nav.view === "site" && nav.siteId && (
-          <SiteDetail siteId={nav.siteId} onOpenStudy={(studyId) => goStudy(studyId, nav.siteId!)} />
+          <SiteDetail siteId={nav.siteId} onOpenStudy={(studyId) => goStudy(studyId)} />
         )}
-        {nav.view === "study" && nav.studyId && nav.siteId && (
-          <div className="p-6">
-            <StudyDetailPanel studyId={nav.studyId} siteId={nav.siteId} fullPage />
-          </div>
+        {nav.view === "study" && nav.studyId && (
+          <StudyOverviewPage studyId={nav.studyId} onNavigateToSite={goSite} />
         )}
       </div>
     </div>

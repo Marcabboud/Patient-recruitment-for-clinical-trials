@@ -3,11 +3,9 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { cn } from "@/lib/utils";
-import { Calendar, TrendingUp, Building2, Users, XCircle, Clock, FileText, Eye } from "lucide-react";
+import { FileText, Eye, DollarSign, TrendingUp, Users, Building2 } from "lucide-react";
 import { croStudies, croSites, croStudySiteMetrics, sharedReports, getSponsorStudies } from "@/data/croData";
-import type { CROStudy } from "@/data/croData";
 
-// Map sponsor IDs to display names
 const sponsorNames: Record<string, string> = {
   "sponsor-meridian": "Meridian Therapeutics",
   "sponsor-cardium": "Cardium Pharma",
@@ -16,26 +14,24 @@ const sponsorNames: Record<string, string> = {
   "sponsor-cerebral": "Cerebral Sciences",
 };
 
-const estimatedCompletions: Record<string, { date: string; note: string | null }> = {
-  "study-1": { date: "Dec 2026", note: null },
-  "study-2": { date: "Mar 2027", note: "~2 months behind" },
-  "study-3": { date: "Sep 2027", note: "~4 months behind" },
-  "study-6": { date: "Jun 2027", note: "~1 month behind" },
+// Budget data per study
+const studyBudgets: Record<string, { totalBudget: number; spent: number; perPatientCost: number; screeningCost: number; siteFees: number; overheadCost: number }> = {
+  "study-1": { totalBudget: 480000, spent: 256000, perPatientCost: 8000, screeningCost: 52000, siteFees: 145000, overheadCost: 59000 },
+  "study-2": { totalBudget: 720000, spent: 412000, perPatientCost: 12000, screeningCost: 88000, siteFees: 220000, overheadCost: 104000 },
+  "study-3": { totalBudget: 200000, spent: 48000, perPatientCost: 10000, screeningCost: 18000, siteFees: 22000, overheadCost: 8000 },
+  "study-4": { totalBudget: 960000, spent: 912000, perPatientCost: 16000, screeningCost: 120000, siteFees: 540000, overheadCost: 252000 },
+  "study-5": { totalBudget: 540000, spent: 498000, perPatientCost: 12000, screeningCost: 78000, siteFees: 310000, overheadCost: 110000 },
+  "study-6": { totalBudget: 600000, spent: 275000, perPatientCost: 11000, screeningCost: 65000, siteFees: 148000, overheadCost: 62000 },
 };
 
-// For demo: the sponsor viewing is Meridian Therapeutics
 const DEMO_SPONSOR_ID = "sponsor-meridian";
 
 export function SponsorView() {
-  const sponsorStudies = getSponsorStudies(DEMO_SPONSOR_ID);
-  // Also show studies from other sponsors for demo richness — but only sponsor's own
-  // Let the user switch between sponsors for demo
   const allSponsors = [...new Set(croStudies.map(s => s.sponsorId))];
   const [activeSponsorId, setActiveSponsorId] = useState(DEMO_SPONSOR_ID);
   const studies = getSponsorStudies(activeSponsorId);
   const [selectedStudyId, setSelectedStudyId] = useState(studies[0]?.id || "");
 
-  // When sponsor changes, reset study selection
   const handleSponsorChange = (id: string) => {
     setActiveSponsorId(id);
     const s = getSponsorStudies(id);
@@ -47,34 +43,24 @@ export function SponsorView() {
 
   const metrics = croStudySiteMetrics.filter(m => m.studyId === selectedStudyId);
   const participatingSites = metrics.map(m => ({ ...croSites.find(s => s.id === m.siteId)!, metrics: m }));
-  const countries = [...new Set(participatingSites.map(s => s.country))].join(", ");
 
   const totalEnrolled = metrics.reduce((s, m) => s + m.enrolled, 0);
   const totalTarget = metrics.reduce((s, m) => s + m.target, 0);
-  const totalReferred = metrics.reduce((s, m) => s + m.referred, 0);
-  const totalScreened = metrics.reduce((s, m) => s + m.screened, 0);
-  const totalPrescreened = metrics.reduce((s, m) => s + m.prescreened, 0);
   const enrollmentRate = totalTarget > 0 ? Math.round((totalEnrolled / totalTarget) * 100) : 0;
-  const avgDisqual = metrics.length > 0 ? Math.round(metrics.reduce((s, m) => s + m.disqualRate, 0) / metrics.length) : 0;
-  const onTimeSites = metrics.filter(m => m.status === "on-track").length;
-  const completion = estimatedCompletions[selectedStudyId] || { date: "TBD", note: null };
-  const today = new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
+  const onTrackCount = metrics.filter(m => m.status === "on-track").length;
 
-  const funnelData = [
-    { label: "Referred", count: totalReferred, color: "bg-state-new" },
-    { label: "Pre-screened", count: totalPrescreened, color: "bg-state-engaged" },
-    { label: "Screened", count: totalScreened, color: "bg-state-visit" },
-    { label: "Enrolled", count: totalEnrolled, color: "bg-state-enrolled" },
-  ];
-  const maxFunnel = Math.max(funnelData[0].count, 1);
+  const budget = studyBudgets[selectedStudyId] || { totalBudget: 0, spent: 0, perPatientCost: 0, screeningCost: 0, siteFees: 0, overheadCost: 0 };
+  const budgetUsed = budget.totalBudget > 0 ? Math.round((budget.spent / budget.totalBudget) * 100) : 0;
+  const costPerEnrolled = totalEnrolled > 0 ? Math.round(budget.spent / totalEnrolled) : 0;
 
-  // Reports for this sponsor
   const reports = sharedReports.filter(r => r.sponsorId === activeSponsorId);
+
+  const fmt = (n: number) => n >= 1000 ? `$${(n / 1000).toFixed(0)}K` : `$${n}`;
 
   return (
     <div className="flex-1 overflow-auto">
-      <div className="max-w-5xl mx-auto px-8 py-8 space-y-8">
-        {/* Sponsor selector (for demo) */}
+      <div className="max-w-4xl mx-auto px-8 py-10 space-y-10">
+        {/* Sponsor selector */}
         <div className="flex items-center gap-2 text-xs">
           {allSponsors.map(sId => (
             <button
@@ -92,7 +78,7 @@ export function SponsorView() {
           ))}
         </div>
 
-        {/* Study selector tabs */}
+        {/* Study selector */}
         {studies.length > 1 && (
           <div className="flex items-center gap-1 border-b border-border">
             {studies.map(s => (
@@ -106,7 +92,7 @@ export function SponsorView() {
                     : "border-transparent text-muted-foreground hover:text-foreground"
                 )}
               >
-                {s.name}
+                {s.protocol}
               </button>
             ))}
           </div>
@@ -114,79 +100,94 @@ export function SponsorView() {
 
         {/* Study header */}
         <div>
-          <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground mb-2">Study Report</p>
           <h1 className="text-2xl font-black text-foreground">{study.name}</h1>
           <div className="flex flex-wrap items-center gap-3 mt-2 text-sm text-muted-foreground">
             <span>{study.protocol}</span>
-            <span className="text-muted-foreground/30">·</span>
-            <span>{study.sponsor}</span>
             <span className="text-muted-foreground/30">·</span>
             <span>{study.therapeuticArea}</span>
             <span className="text-muted-foreground/30">·</span>
             <span>{study.phase}</span>
             <span className="text-muted-foreground/30">·</span>
-            <span>{countries}</span>
+            <span>{metrics.length} sites</span>
+            <Badge
+              variant="outline"
+              className={cn(
+                "text-xs font-semibold ml-1",
+                study.status === "Live"
+                  ? "border-state-enrolled/30 bg-state-enrolled-bg text-state-enrolled"
+                  : "border-border text-muted-foreground"
+              )}
+            >
+              {study.status}
+            </Badge>
           </div>
-          <p className="text-xs text-muted-foreground mt-2">Generated {today}</p>
         </div>
 
-        {/* Summary metrics */}
-        <div className="grid grid-cols-4 gap-5">
-          <SponsorMetric label="Total Referred" value={String(totalReferred)} />
-          <SponsorMetric label="Enrolled vs Target" value={`${totalEnrolled} / ${totalTarget}`} />
-          <SponsorMetric label="Enrollment Rate" value={`${enrollmentRate}%`} />
-          <SponsorMetric label="Avg Disqual Rate" value={`${avgDisqual}%`} />
-        </div>
-
-        <div className="grid grid-cols-3 gap-5">
-          <Card>
-            <CardContent className="p-6 text-center">
-              <p className="text-xs font-medium text-muted-foreground mb-1">On-Time Sites</p>
-              <p className="text-3xl font-black text-foreground tabular-nums">{onTimeSites} <span className="text-lg font-medium text-muted-foreground">/ {metrics.length}</span></p>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardContent className="p-6 text-center">
-              <p className="text-xs font-medium text-muted-foreground mb-1">Est. Completion</p>
-              <p className="text-2xl font-black text-foreground">{completion.date}</p>
-              {completion.note && <p className="text-xs text-state-disqualified font-medium mt-1">{completion.note}</p>}
-            </CardContent>
-          </Card>
-          <Card>
-            <CardContent className="p-6 text-center">
-              <p className="text-xs font-medium text-muted-foreground mb-1">Status</p>
-              <Badge
-                variant="outline"
-                className={cn(
-                  "text-sm font-semibold px-3 py-1",
-                  study.status === "Live"
-                    ? "border-state-enrolled/30 bg-state-enrolled-bg text-state-enrolled"
-                    : "border-border text-muted-foreground"
-                )}
-              >
-                {study.status}
-              </Badge>
-            </CardContent>
-          </Card>
-        </div>
-
-        {/* Enrollment funnel */}
-        <div>
-          <h2 className="text-sm font-bold text-foreground mb-4">Enrollment Funnel</h2>
+        {/* Key metrics — 3 clean cards */}
+        <div className="grid grid-cols-3 gap-6">
           <Card>
             <CardContent className="p-6">
+              <div className="flex items-center gap-2 mb-3">
+                <Users className="h-4 w-4 text-muted-foreground" />
+                <p className="text-xs font-medium text-muted-foreground">Enrollment</p>
+              </div>
+              <p className="text-3xl font-black text-foreground tabular-nums">{totalEnrolled} <span className="text-lg font-medium text-muted-foreground">/ {totalTarget}</span></p>
+              <div className="mt-3">
+                <Progress value={enrollmentRate} className={cn("h-2", enrollmentRate < 40 && "[&>div]:bg-state-disqualified")} />
+              </div>
+              <p className="text-xs text-muted-foreground mt-2">{enrollmentRate}% complete · {onTrackCount}/{metrics.length} sites on track</p>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardContent className="p-6">
+              <div className="flex items-center gap-2 mb-3">
+                <DollarSign className="h-4 w-4 text-muted-foreground" />
+                <p className="text-xs font-medium text-muted-foreground">Budget Utilization</p>
+              </div>
+              <p className="text-3xl font-black text-foreground tabular-nums">{fmt(budget.spent)} <span className="text-lg font-medium text-muted-foreground">/ {fmt(budget.totalBudget)}</span></p>
+              <div className="mt-3">
+                <Progress value={budgetUsed} className={cn("h-2", budgetUsed > 90 && "[&>div]:bg-state-disqualified")} />
+              </div>
+              <p className="text-xs text-muted-foreground mt-2">{budgetUsed}% of total budget used</p>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardContent className="p-6">
+              <div className="flex items-center gap-2 mb-3">
+                <TrendingUp className="h-4 w-4 text-muted-foreground" />
+                <p className="text-xs font-medium text-muted-foreground">Cost Efficiency</p>
+              </div>
+              <p className="text-3xl font-black text-foreground tabular-nums">{fmt(costPerEnrolled)}</p>
+              <p className="text-xs text-muted-foreground mt-1">cost per enrolled patient</p>
+              <p className="text-xs text-muted-foreground mt-2">
+                Budgeted: {fmt(budget.perPatientCost)} per patient
+              </p>
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* Budget breakdown */}
+        <div>
+          <h2 className="text-sm font-bold text-foreground mb-3">Spend Breakdown</h2>
+          <Card>
+            <CardContent className="p-5">
               <div className="space-y-3">
-                {funnelData.map((stage) => {
-                  const pct = (stage.count / maxFunnel) * 100;
+                {[
+                  { label: "Site Fees", amount: budget.siteFees },
+                  { label: "Screening & Lab", amount: budget.screeningCost },
+                  { label: "Overhead & Management", amount: budget.overheadCost },
+                ].map(item => {
+                  const pct = budget.spent > 0 ? Math.round((item.amount / budget.spent) * 100) : 0;
                   return (
-                    <div key={stage.label} className="flex items-center gap-4">
-                      <span className="text-sm font-medium text-muted-foreground w-28 text-right">{stage.label}</span>
-                      <div className="flex-1 h-10 bg-muted rounded-lg overflow-hidden relative">
-                        <div className={cn("h-full rounded-lg transition-all", stage.color)} style={{ width: `${pct}%` }} />
-                        <span className="absolute inset-y-0 flex items-center pl-3 text-sm font-bold text-foreground">
-                          {stage.count}
-                        </span>
+                    <div key={item.label} className="flex items-center gap-4">
+                      <span className="text-xs font-medium text-muted-foreground w-40">{item.label}</span>
+                      <div className="flex-1 h-6 bg-muted rounded overflow-hidden relative">
+                        <div className="h-full bg-primary/60 rounded" style={{ width: `${pct}%` }} />
                       </div>
+                      <span className="text-xs font-bold text-foreground tabular-nums w-16 text-right">{fmt(item.amount)}</span>
+                      <span className="text-[10px] text-muted-foreground tabular-nums w-10 text-right">{pct}%</span>
                     </div>
                   );
                 })}
@@ -195,20 +196,18 @@ export function SponsorView() {
           </Card>
         </div>
 
-        {/* Site breakdown table */}
+        {/* Site breakdown */}
         <div>
-          <h2 className="text-sm font-bold text-foreground mb-4">Site Performance</h2>
+          <h2 className="text-sm font-bold text-foreground mb-3">Site Performance</h2>
           <Card>
             <CardContent className="p-0">
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b border-border bg-muted/50">
-                    <th className="text-left px-5 py-3 text-xs font-semibold text-muted-foreground">Site Name</th>
-                    <th className="text-left px-5 py-3 text-xs font-semibold text-muted-foreground">Country</th>
+                    <th className="text-left px-5 py-3 text-xs font-semibold text-muted-foreground">Site</th>
                     <th className="text-center px-5 py-3 text-xs font-semibold text-muted-foreground">Enrolled / Target</th>
-                    <th className="text-left px-5 py-3 text-xs font-semibold text-muted-foreground w-36">Progress</th>
-                    <th className="text-center px-5 py-3 text-xs font-semibold text-muted-foreground">Disqual Rate</th>
-                    <th className="text-center px-5 py-3 text-xs font-semibold text-muted-foreground">Avg Screening</th>
+                    <th className="text-left px-5 py-3 text-xs font-semibold text-muted-foreground w-32">Progress</th>
+                    <th className="text-center px-5 py-3 text-xs font-semibold text-muted-foreground">Disqual</th>
                     <th className="text-right px-5 py-3 text-xs font-semibold text-muted-foreground">Status</th>
                   </tr>
                 </thead>
@@ -217,17 +216,20 @@ export function SponsorView() {
                     const pct = ps.metrics.target > 0 ? Math.round((ps.metrics.enrolled / ps.metrics.target) * 100) : 0;
                     return (
                       <tr key={ps.id} className="border-b border-border last:border-0">
-                        <td className="px-5 py-3.5 font-medium text-foreground">{ps.name}</td>
-                        <td className="px-5 py-3.5 text-muted-foreground">{ps.country}</td>
+                        <td className="px-5 py-3.5">
+                          <div>
+                            <p className="font-medium text-foreground">{ps.name}</p>
+                            <p className="text-[10px] text-muted-foreground">{ps.country}</p>
+                          </div>
+                        </td>
                         <td className="px-5 py-3.5 text-center tabular-nums font-semibold">{ps.metrics.enrolled} / {ps.metrics.target}</td>
                         <td className="px-5 py-3.5">
                           <div className="flex items-center gap-2">
-                            <Progress value={pct} className={cn("h-2 flex-1", pct < 40 && "[&>div]:bg-state-disqualified")} />
-                            <span className="text-xs font-bold tabular-nums text-foreground">{pct}%</span>
+                            <Progress value={pct} className={cn("h-1.5 flex-1", pct < 40 && "[&>div]:bg-state-disqualified")} />
+                            <span className="text-xs font-bold tabular-nums">{pct}%</span>
                           </div>
                         </td>
                         <td className="px-5 py-3.5 text-center tabular-nums">{ps.metrics.disqualRate}%</td>
-                        <td className="px-5 py-3.5 text-center tabular-nums">{ps.metrics.avgScreeningDays}d</td>
                         <td className="px-5 py-3.5 text-right">
                           <Badge
                             variant="outline"
@@ -250,10 +252,10 @@ export function SponsorView() {
           </Card>
         </div>
 
-        {/* Reports section */}
+        {/* Reports */}
         {reports.length > 0 && (
           <div>
-            <h2 className="text-sm font-bold text-foreground mb-4">Reports</h2>
+            <h2 className="text-sm font-bold text-foreground mb-3">CRO Reports</h2>
             <div className="space-y-3">
               {reports.map(r => (
                 <ReportCard key={r.id} report={r} />
@@ -296,17 +298,6 @@ function ReportCard({ report }: { report: typeof sharedReports[0] }) {
             {report.content}
           </div>
         )}
-      </CardContent>
-    </Card>
-  );
-}
-
-function SponsorMetric({ label, value }: { label: string; value: string }) {
-  return (
-    <Card>
-      <CardContent className="p-5 text-center">
-        <p className="text-xs font-medium text-muted-foreground mb-1">{label}</p>
-        <p className="text-2xl font-black text-foreground tabular-nums">{value}</p>
       </CardContent>
     </Card>
   );
