@@ -7,9 +7,10 @@ import { croSites, croStudies, croStudySiteMetrics, getSiteActiveStudies, getSit
 
 interface Props {
   onSelectSite: (siteId: string) => void;
+  onSelectStudy?: (studyId: string) => void;
 }
 
-export function PortfolioOverview({ onSelectSite }: Props) {
+export function PortfolioOverview({ onSelectSite, onSelectStudy }: Props) {
   const totalSites = croSites.length;
   const liveStudies = croStudies.filter(s => s.status === "Live");
   const liveMetrics = croStudySiteMetrics.filter(m => liveStudies.some(s => s.id === m.studyId));
@@ -17,10 +18,6 @@ export function PortfolioOverview({ onSelectSite }: Props) {
   const totalTarget = liveMetrics.reduce((s, m) => s + m.target, 0);
   const portfolioRate = totalTarget > 0 ? Math.round((totalEnrolled / totalTarget) * 100) : 0;
   const portfolioDisqual = liveMetrics.length > 0 ? Math.round(liveMetrics.reduce((s, m) => s + m.disqualRate, 0) / liveMetrics.length) : 0;
-
-  // CRO staff count — unique names across all croTeam arrays
-  const allStaff = new Set<string>();
-  croStudySiteMetrics.forEach(m => m.croTeam.forEach(t => allStaff.add(t.email)));
 
   return (
     <div className="p-6 space-y-6">
@@ -48,7 +45,6 @@ export function PortfolioOverview({ onSelectSite }: Props) {
                   <th className="text-left px-4 py-3 text-xs font-semibold text-muted-foreground">Country</th>
                   <th className="text-center px-4 py-3 text-xs font-semibold text-muted-foreground">Active</th>
                   <th className="text-center px-4 py-3 text-xs font-semibold text-muted-foreground">Completed</th>
-                  <th className="text-center px-4 py-3 text-xs font-semibold text-muted-foreground">CRO Staff</th>
                   <th className="text-left px-4 py-3 text-xs font-semibold text-muted-foreground w-40">Avg Enrollment</th>
                   <th className="text-center px-4 py-3 text-xs font-semibold text-muted-foreground">Avg Disqual</th>
                   <th className="text-right px-4 py-3 text-xs font-semibold text-muted-foreground">Status</th>
@@ -60,8 +56,6 @@ export function PortfolioOverview({ onSelectSite }: Props) {
                   const completed = getSiteCompletedStudies(site.id).length;
                   const enrollRate = getSiteAvgEnrollmentRate(site.id);
                   const disqualRate = getSiteAvgDisqualRate(site.id);
-                  const siteStaff = new Set<string>();
-                  croStudySiteMetrics.filter(m => m.siteId === site.id).forEach(m => m.croTeam.forEach(t => siteStaff.add(t.email)));
 
                   return (
                     <tr
@@ -73,7 +67,6 @@ export function PortfolioOverview({ onSelectSite }: Props) {
                       <td className="px-4 py-3 text-muted-foreground">{site.country}</td>
                       <td className="px-4 py-3 text-center tabular-nums">{active}</td>
                       <td className="px-4 py-3 text-center tabular-nums">{completed}</td>
-                      <td className="px-4 py-3 text-center tabular-nums">{siteStaff.size}</td>
                       <td className="px-4 py-3">
                         <div className="flex items-center gap-2">
                           <Progress value={enrollRate} className={cn("h-1.5 flex-1", enrollRate < 40 && "[&>div]:bg-state-disqualified")} />
